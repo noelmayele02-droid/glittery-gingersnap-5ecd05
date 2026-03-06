@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paris 2024 — Webapp JO</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --gold: #C8A951;
+    --blue: #0B2E5F;
+    --red: #E63027;
+    --light: #F5F0E8;
+    --dark: #0A0A0F;
+    --accent: #00A8E8;
+    --green: #009A44;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--dark);
+    color: var(--light);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(200,169,81,0.3);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 64px;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .nav-logo span { color: var(--light); }
+  .nav-links { display: flex; gap: 0.2rem; }
+  .nav-links a {
+    color: rgba(245,240,232,0.7);
+    text-decoration: none;
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--gold);
+    background: rgba(200,169,81,0.1);
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 60% 40%, rgba(11,46,95,0.6) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(230,48,39,0.15) 0%, transparent 50%),
+                var(--dark);
+  }
+  .hero-rings {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 700px; height: 700px;
+    opacity: 0.04;
+    pointer-events: none;
+  }
+  .hero-content {
+    text-align: center; z-index: 2; padding: 2rem;
+    animation: heroIn 1s ease both;
+  }
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-eyebrow {
+    font-size: 0.78rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.2rem;
+    display: flex; align-items: center; justify-content: center; gap: 0.8rem;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: ''; width: 40px; height: 1px; background: var(--gold);
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    line-height: 0.95;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, #fff 0%, var(--gold) 50%, #fff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    color: rgba(245,240,232,0.6);
+    margin: 1rem 0 2.5rem;
+  }
+  .hero-rings-row {
+    display: flex; justify-content: center; gap: 0.5rem;
+    margin: 1.5rem 0;
+  }
+  .ring {
+    width: 44px; height: 44px;
+    border-radius: 50%; border: 4px solid;
+    animation: ringPulse 3s ease-in-out infinite;
+  }
+  .ring:nth-child(1) { border-color: #0085C7; animation-delay: 0s; }
+  .ring:nth-child(2) { border-color: #F4C300; animation-delay: 0.2s; }
+  .ring:nth-child(3) { border-color: #009F3D; animation-delay: 0.4s; }
+  .ring:nth-child(4) { border-color: #DF0024; animation-delay: 0.6s; }
+  .ring:nth-child(5) { border-color: #0b2e5f; animation-delay: 0.8s; border-color: #aaa; }
+  @keyframes ringPulse {
+    0%,100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+  .hero-ctas { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+  .btn-primary {
+    background: var(--gold); color: var(--dark);
+    border: none; padding: 0.85rem 2rem;
+    border-radius: 40px; font-weight: 700; font-size: 0.88rem;
+    letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+    text-decoration: none; transition: all 0.25s;
+  }
+  .btn-primary:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,169,81,0.4); }
+  .btn-outline {
+    background: transparent; color: var(--light);
+    border: 1px solid rgba(245,240,232,0.3); padding: 0.85rem 2rem;
+    border-radius: 40px; font-size: 0.88rem; letter-spacing: 0.06em;
+    cursor: pointer; text-decoration: none; transition: all 0.25s;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .scroll-indicator {
+    position: absolute; bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(245,240,232,0.4); animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-indicator::after {
+    content: '';
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, rgba(245,240,232,0.4), transparent);
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* ── SECTIONS ── */
+  section { padding: 6rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-full { max-width: none; }
+  .section-label {
+    font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 0.8rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .section-label::before { content: ''; width: 24px; height: 1px; background: var(--gold); }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1; letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+  }
+  .section-divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(200,169,81,0.4), transparent);
+    margin: 0;
+  }
+
+  /* ── S1 : ÉCOSYSTÈME ── */
+  #ecosysteme { background: linear-gradient(180deg, var(--dark) 0%, #0d1a2e 100%); }
+  .eco-wrapper { max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; }
+  .eco-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .eco-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,169,81,0.15);
+    border-radius: 16px; padding: 1.8rem;
+    cursor: pointer; transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .eco-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(200,169,81,0.05), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .eco-card:hover { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .eco-card:hover::before { opacity: 1; }
+  .eco-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+  .eco-card-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 1px; color: var(--gold); margin-bottom: 0.5rem; }
+  .eco-card-desc { font-size: 0.85rem; color: rgba(245,240,232,0.6); line-height: 1.6; }
+  .eco-card-tag {
+    display: inline-block; margin-top: 1rem;
+    padding: 0.25rem 0.75rem; border-radius: 20px;
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    background: rgba(200,169,81,0.1); color: var(--gold);
+    border: 1px solid rgba(200,169,81,0.2);
+  }
+  .eco-card-detail {
+    display: none; margin-top: 1rem;
+    padding-top: 1rem; border-top: 1px solid rgba(200,169,81,0.2);
+    font-size: 0.82rem; color: rgba(245,240,232,0.75); line-height: 1.7;
+  }
+  .eco-card.open .eco-card-detail { display: block; }
+  .eco-card.open { border-color: var(--gold); background: rgba(200,169,81,0.05); }
+  .eco-center-card {
+    grid-column: 2; grid-row: 1 / 3;
+    background: linear-gradient(135deg, rgba(11,46,95,0.5), rgba(200,169,81,0.1));
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+  }
+  .eco-center-card .eco-icon { font-size: 4rem; }
+  .eco-stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 2rem;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 1.4rem;
+    text-align: center;
+  }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; color: var(--gold); }
+  .stat-lbl { font-size: 0.78rem; color: rgba(245,240,232,0.5); margin-top: 0.2rem; }
+
+  /* ── S2 : DASHBOARD ── */
+  #dashboard { background: #080c14; }
+  .dash-wrapper { max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; }
+  .dash-filters {
+    display: flex; gap: 0.6rem; margin-bottom: 2rem; flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 0.45rem 1.1rem; border-radius: 20px;
+    border: 1px solid rgba(245,240,232,0.15);
+    background: transparent; color: rgba(245,240,232,0.6);
+    font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--gold); color: var(--gold);
+    background: rgba(200,169,81,0.08);
+  }
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1.5rem;
+  }
+  .dash-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 1.8rem;
+    transition: border-color 0.3s;
+  }
+  .dash-card:hover { border-color: rgba(200,169,81,0.3); }
+  .dash-card-title {
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(245,240,232,0.4); margin-bottom: 0.5rem;
+  }
+  .dash-card-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem; color: var(--gold); line-height: 1;
+  }
+  .dash-card-sub { font-size: 0.8rem; color: rgba(245,240,232,0.5); margin-top: 0.3rem; }
+  .dash-card-full { grid-column: 1 / -1; }
+  .medal-row {
+    display: flex; gap: 1.5rem; margin: 1.2rem 0;
+  }
+  .medal-item { display: flex; align-items: center; gap: 0.7rem; }
+  .medal-dot { width: 18px; height: 18px; border-radius: 50%; }
+  .m-gold { background: var(--gold); }
+  .m-silver { background: #C0C0C0; }
+  .m-bronze { background: #CD7F32; }
+  .medal-count { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; }
+  .medal-label { font-size: 0.75rem; color: rgba(245,240,232,0.5); }
+  .chart-container { position: relative; height: 240px; }
+  .chart-container-tall { position: relative; height: 300px; }
+  .perf-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  .perf-table th {
+    text-align: left; padding: 0.6rem 1rem;
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(245,240,232,0.35); border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .perf-table td {
+    padding: 0.7rem 1rem; font-size: 0.85rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.2s;
+  }
+  .perf-table tr:hover td { background: rgba(200,169,81,0.05); }
+  .badge {
+    padding: 0.2rem 0.6rem; border-radius: 12px;
+    font-size: 0.7rem; font-weight: 600;
+  }
+  .badge-gold { background: rgba(200,169,81,0.15); color: var(--gold); }
+  .badge-silver { background: rgba(192,192,192,0.15); color: #C0C0C0; }
+  .badge-bronze { background: rgba(205,127,50,0.15); color: #CD7F32; }
+  .badge-blue { background: rgba(0,168,232,0.15); color: var(--accent); }
+
+  /* ── S3 : HÉRITAGE ── */
+  #heritage {
+    background: linear-gradient(180deg, #0d1a2e 0%, #0a1208 50%, #0d1a2e 100%);
+  }
+  .heritage-wrapper { max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; }
+  .heritage-story {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+    margin-top: 3rem;
+  }
+  .story-text {}
+  .story-quote {
+    font-family: 'Playfair Display', serif;
+    font-style: italic; font-size: 1.3rem;
+    line-height: 1.7; color: rgba(245,240,232,0.85);
+    border-left: 3px solid var(--gold);
+    padding-left: 1.5rem; margin: 2rem 0;
+  }
+  .story-body { font-size: 0.92rem; line-height: 1.9; color: rgba(245,240,232,0.65); margin-bottom: 1.5rem; }
+  .story-visual {}
+  .before-after {
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(200,169,81,0.2);
+    margin-bottom: 1.5rem;
+  }
+  .ba-header {
+    display: grid; grid-template-columns: 1fr 1fr;
+  }
+  .ba-col {
+    padding: 1rem 1.5rem;
+    font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase;
+    font-weight: 600;
+  }
+  .ba-col.before { background: rgba(230,48,39,0.1); color: var(--red); border-right: 1px solid rgba(200,169,81,0.15); }
+  .ba-col.after  { background: rgba(0,154,68,0.1); color: var(--green); }
+  .ba-rows {}
+  .ba-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .ba-cell {
+    padding: 0.9rem 1.5rem; font-size: 0.83rem;
+    color: rgba(245,240,232,0.7); line-height: 1.4;
+  }
+  .ba-cell:first-child { border-right: 1px solid rgba(255,255,255,0.05); }
+  .heritage-tags {
+    display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem;
+  }
+  .heritage-tag {
+    padding: 0.4rem 1rem; border-radius: 20px;
+    font-size: 0.78rem;
+    background: rgba(0,154,68,0.1); color: var(--green);
+    border: 1px solid rgba(0,154,68,0.2);
+  }
+  .territory-map {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(200,169,81,0.15);
+    border-radius: 16px; padding: 2rem;
+    margin-top: 1.5rem;
+  }
+  .territory-title { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+  .territory-items { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .territory-item {
+    display: flex; align-items: flex-start; gap: 0.7rem;
+    padding: 0.8rem;
+    background: rgba(255,255,255,0.02);
+    border-radius: 8px; font-size: 0.82rem;
+  }
+  .t-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); margin-top: 4px; flex-shrink: 0; }
+  .t-text { color: rgba(245,240,232,0.65); line-height: 1.4; }
+  .t-name { color: var(--light); font-weight: 500; font-size: 0.85rem; }
+  .scroll-story {
+    display: flex; flex-direction: column; gap: 3rem;
+    margin-top: 3rem;
+  }
+  .story-step {
+    display: grid; grid-template-columns: 48px 1fr; gap: 1.5rem;
+    opacity: 0; transform: translateX(-20px);
+    transition: all 0.6s ease;
+  }
+  .story-step.visible { opacity: 1; transform: translateX(0); }
+  .step-num {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: rgba(200,169,81,0.1); border: 1px solid rgba(200,169,81,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--gold);
+    flex-shrink: 0;
+  }
+  .step-content-title { font-weight: 600; margin-bottom: 0.4rem; }
+  .step-content-text { font-size: 0.85rem; color: rgba(245,240,232,0.6); line-height: 1.7; }
+
+  /* ── S4 : INNOVATIONS ── */
+  #innovations { background: var(--dark); }
+  .inno-wrapper { max-width: 1200px; margin: 0 auto; padding: 6rem 2rem; }
+  .inno-filters { display: flex; gap: 0.6rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+  .inno-cards {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem;
+    transition: all 0.3s;
+  }
+  .inno-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 1.6rem;
+    transition: all 0.3s; cursor: pointer;
+  }
+  .inno-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .inno-card[data-cat]:not([data-cat=""]) {}
+  .inno-cat-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.3rem 0.8rem; border-radius: 20px;
+    font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 1rem; font-weight: 600;
+  }
+  .cat-ia   { background: rgba(0,168,232,0.1); color: var(--accent); border: 1px solid rgba(0,168,232,0.2); }
+  .cat-eco  { background: rgba(0,154,68,0.1); color: var(--green); border: 1px solid rgba(0,154,68,0.2); }
+  .cat-secu { background: rgba(230,48,39,0.1); color: var(--red); border: 1px solid rgba(230,48,39,0.2); }
+  .cat-sport{ background: rgba(200,169,81,0.1); color: var(--gold); border: 1px solid rgba(200,169,81,0.2); }
+  .inno-title { font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; }
+  .inno-desc { font-size: 0.82rem; color: rgba(245,240,232,0.6); line-height: 1.6; margin-bottom: 1.2rem; }
+  .impact-bar-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.72rem; color: rgba(245,240,232,0.45);
+    margin-bottom: 0.3rem;
+  }
+  .impact-bar-track {
+    height: 5px; background: rgba(255,255,255,0.07);
+    border-radius: 10px; overflow: hidden;
+  }
+  .impact-bar-fill {
+    height: 100%; border-radius: 10px;
+    background: linear-gradient(90deg, var(--gold), #fff8);
+    transition: width 1s ease;
+  }
+  .inno-card.hidden { display: none; }
+
+  /* Radar chart */
+  .radar-wrapper {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(200,169,81,0.15);
+    border-radius: 16px; padding: 2rem;
+    margin-top: 3rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center;
+  }
+  .radar-info-title { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--gold); letter-spacing: 1px; }
+  .radar-info-text { font-size: 0.85rem; color: rgba(245,240,232,0.6); line-height: 1.7; margin-top: 0.8rem; }
+  .radar-chart-box { position: relative; height: 300px; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: rgba(255,255,255,0.02);
+    border-top: 1px solid rgba(200,169,81,0.15);
+    padding: 3rem 2rem; text-align: center;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; color: var(--gold); letter-spacing: 3px;
+    margin-bottom: 0.5rem;
+  }
+  .footer-text { font-size: 0.8rem; color: rgba(245,240,232,0.3); }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .eco-grid { grid-template-columns: 1fr; }
+    .eco-center-card { grid-column: 1; grid-row: auto; }
+    .dash-grid { grid-template-columns: 1fr; }
+    .heritage-story { grid-template-columns: 1fr; gap: 2rem; }
+    .inno-cards { grid-template-columns: 1fr; }
+    .radar-wrapper { grid-template-columns: 1fr; }
+    .eco-stats-row { grid-template-columns: repeat(2,1fr); }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PARIS<span>2024</span></div>
+  <div class="nav-links">
+    <a href="#hero">Accueil</a>
+    <a href="#ecosysteme">Écosystème</a>
+    <a href="#dashboard">Performances</a>
+    <a href="#heritage">Héritage</a>
+    <a href="#innovations">Innovations</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <svg class="hero-rings" viewBox="0 0 500 500">
+    <circle cx="160" cy="230" r="80" fill="none" stroke="white" stroke-width="8"/>
+    <circle cx="250" cy="230" r="80" fill="none" stroke="white" stroke-width="8"/>
+    <circle cx="340" cy="230" r="80" fill="none" stroke="white" stroke-width="8"/>
+    <circle cx="205" cy="290" r="80" fill="none" stroke="white" stroke-width="8"/>
+    <circle cx="295" cy="290" r="80" fill="none" stroke="white" stroke-width="8"/>
+  </svg>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Projet Vibe Coding · B2</div>
+    <div class="hero-rings-row">
+      <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      <div class="ring"></div><div class="ring"></div>
+    </div>
+    <div class="hero-title">PARIS<br>2024</div>
+    <div class="hero-sub">Les Jeux Olympiques vus sous toutes leurs facettes</div>
+    <div class="hero-ctas">
+      <a href="#ecosysteme" class="btn-primary">Explorer</a>
+      <a href="#dashboard" class="btn-outline">Voir les données</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">Défiler</div>
+</div>
+
+<!-- S1 : ÉCOSYSTÈME -->
+<div id="ecosysteme">
+  <div class="eco-wrapper">
+    <div class="section-label">Section 01</div>
+    <div class="section-title">L'ÉCOSYSTÈME<br>DES JO PARIS 2024</div>
+    <p style="color:rgba(245,240,232,0.55);max-width:600px;line-height:1.8;font-size:0.9rem">
+      Paris 2024 représente l'un des événements sportifs les plus complexes de l'histoire moderne. Découvrez les différentes composantes qui ont fait de ces Jeux un succès mondial.
+    </p>
+
+    <div class="eco-stats-row">
+      <div class="stat-box">
+        <div class="stat-num">206</div>
+        <div class="stat-lbl">Nations participantes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">10,714</div>
+        <div class="stat-lbl">Athlètes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">329</div>
+        <div class="stat-lbl">Épreuves</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">40+</div>
+        <div class="stat-lbl">Sites compétition</div>
+      </div>
+    </div>
+
+    <div class="eco-grid" style="margin-top:2rem">
+      <!-- Card 1 -->
+      <div class="eco-card" onclick="toggleCard(this)">
+        <div class="eco-icon">🏟️</div>
+        <div class="eco-card-title">Infrastructures</div>
+        <div class="eco-card-desc">Sites olympiques à Paris et en région : stades, arènes, et sites iconiques transformés pour l'occasion.</div>
+        <div class="eco-card-tag">Cliquer pour détails</div>
+        <div class="eco-card-detail">
+          Paris 2024 a mobilisé 35 sites de compétition dont le Stade de France, le Trocadéro, et des sites hors-norme comme le Pont d'Iéna et les Champs-Élysées pour les épreuves de rue. Le Village olympique de Saint-Denis (17 000 athlètes) deviendra un quartier résidentiel durable post-JO.
+        </div>
+      </div>
+
+      <!-- Card centrale -->
+      <div class="eco-card eco-center-card" onclick="toggleCard(this)">
+        <div class="eco-icon">🔱</div>
+        <div class="eco-card-title" style="font-size:1.8rem">PARIS 2024</div>
+        <div class="eco-card-desc" style="max-width:200px;margin:0 auto 1rem">Hub central de l'écosystème olympique mondial</div>
+        <div class="eco-card-tag">Jeux de la XXXIII<sup>e</sup> Olympiade</div>
+        <div class="eco-card-detail" style="text-align:left">
+          26 juillet – 11 août 2024. Première fois que Paris accueille les JO depuis 100 ans (1924). Le thème : « Ouvrons grand les Jeux » avec une cérémonie d'ouverture inédite sur la Seine.
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="eco-card" onclick="toggleCard(this)">
+        <div class="eco-icon">💰</div>
+        <div class="eco-card-title">Économie</div>
+        <div class="eco-card-desc">Un budget de 8,8 milliards d'euros et des retombées économiques majeures pour la France.</div>
+        <div class="eco-card-tag">Cliquer pour détails</div>
+        <div class="eco-card-detail">
+          Budget total : 8,8 Md€. Retombées économiques estimées : 11,1 Md€ pour la France. 13,4 millions de billets vendus. 15 millions de visiteurs attendus en Île-de-France. Création de 150 000 emplois temporaires.
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="eco-card" onclick="toggleCard(this)">
+        <div class="eco-icon">🌿</div>
+        <div class="eco-card-title">Durabilité</div>
+        <div class="eco-card-desc">Les Jeux les plus durables de l'histoire : -50% d'émissions CO₂ par rapport aux éditions précédentes.</div>
+        <div class="eco-card-tag">Cliquer pour détails</div>
+        <div class="eco-card-detail">
+          Objectif : réduire de 50% l'empreinte carbone vs Tokyo 2021. 95% des sites existants ou temporaires. Alimentation à 80% locale et bio. Énergie 100% renouvelable. Label ISO 20121.
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="eco-card" onclick="toggleCard(this)">
+        <div class="eco-icon">📡</div>
+        <div class="eco-card-title">Médias & Diffusion</div>
+        <div class="eco-card-desc">4 milliards de téléspectateurs dans le monde. Couverture numérique sans précédent.</div>
+        <div class="eco-card-tag">Cliquer pour détails</div>
+        <div class="eco-card-detail">
+          4 milliards de téléspectateurs mondiaux. 500+ diffuseurs. OBS a produit 11 500 heures de contenu. Streaming en 4K HDR. Première utilisation massive de l'IA pour la production audiovisuelle.
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="eco-card" onclick="toggleCard(this)">
+        <div class="eco-icon">🤝</div>
+        <div class="eco-card-title">Gouvernance</div>
+        <div class="eco-card-desc">CIO, Paris 2024, État français : un modèle de coopération inédit à trois niveaux.</div>
+        <div class="eco-card-tag">Cliquer pour détails</div>
+        <div class="eco-card-detail">
+          Comité d'organisation : 4 000 salariés, 45 000 volontaires. Partenariat public-privé avec 60% de financements privés. 13 partenaires TOP mondiaux dont LVMH, BPCE, Orange, Toyota.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- S2 : DASHBOARD -->
+<div id="dashboard">
+  <div class="dash-wrapper">
+    <div class="section-label">Section 02</div>
+    <div class="section-title">PERFORMANCES<br>ATHLÈTES</div>
+    <p style="color:rgba(245,240,232,0.55);max-width:600px;line-height:1.8;font-size:0.9rem;margin-bottom:2rem">
+      Analyse des performances des athlètes français aux JO Paris 2024. Filtrez par discipline, médaille ou période.
+    </p>
+
+    <div class="dash-filters">
+      <button class="filter-btn active" onclick="filterData('tous', this)">Tous</button>
+      <button class="filter-btn" onclick="filterData('natation', this)">Natation</button>
+      <button class="filter-btn" onclick="filterData('athletisme', this)">Athlétisme</button>
+      <button class="filter-btn" onclick="filterData('judo', this)">Judo</button>
+      <button class="filter-btn" onclick="filterData('cyclisme', this)">Cyclisme</button>
+      <button class="filter-btn" onclick="filterData('escrime', this)">Escrime</button>
+    </div>
+
+    <div class="dash-grid">
+      <!-- KPIs -->
+      <div class="dash-card">
+        <div class="dash-card-title">Total médailles France</div>
+        <div class="dash-card-value">16</div>
+        <div class="dash-card-sub">Meilleur résultat depuis 1900</div>
+        <div class="medal-row" style="margin-top:1.2rem">
+          <div class="medal-item">
+            <div class="medal-dot m-gold"></div>
+            <div>
+              <div class="medal-count">16</div>
+              <div class="medal-label">Or</div>
+            </div>
+          </div>
+          <div class="medal-item">
+            <div class="medal-dot m-silver"></div>
+            <div>
+              <div class="medal-count">26</div>
+              <div class="medal-label">Argent</div>
+            </div>
+          </div>
+          <div class="medal-item">
+            <div class="medal-dot m-bronze"></div>
+            <div>
+              <div class="medal-count">22</div>
+              <div class="medal-label">Bronze</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Médailles par jour -->
+      <div class="dash-card">
+        <div class="dash-card-title">Médailles françaises par jour</div>
+        <div class="chart-container">
+          <canvas id="chartMedals"></canvas>
+        </div>
+      </div>
+
+      <!-- Tableau performances -->
+      <div class="dash-card dash-card-full">
+        <div class="dash-card-title">Résultats détaillés — Athlètes français</div>
+        <table class="perf-table" id="perfTable">
+          <thead>
+            <tr>
+              <th>Athlète</th>
+              <th>Discipline</th>
+              <th>Épreuve</th>
+              <th>Résultat</th>
+              <th>Médaille</th>
+            </tr>
+          </thead>
+          <tbody id="perfBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Répartition par sport -->
+      <div class="dash-card">
+        <div class="dash-card-title">Répartition médailles par sport</div>
+        <div class="chart-container">
+          <canvas id="chartSports"></canvas>
+        </div>
+      </div>
+
+      <!-- Comparaison nations -->
+      <div class="dash-card">
+        <div class="dash-card-title">Top 5 nations — Médailles d'or</div>
+        <div class="chart-container">
+          <canvas id="chartNations"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- S3 : HÉRITAGE -->
+<div id="heritage">
+  <div class="heritage-wrapper">
+    <div class="section-label">Section 03</div>
+    <div class="section-title">L'HÉRITAGE<br>OLYMPIQUE</div>
+    <p style="color:rgba(245,240,232,0.55);max-width:600px;line-height:1.8;font-size:0.9rem">
+      Vu par les habitants d'Île-de-France : entre fierté, transformation urbaine et questionnements sur l'après.
+    </p>
+
+    <div class="heritage-story">
+      <!-- Texte narratif -->
+      <div class="story-text">
+        <div class="story-quote">
+          "Ces Jeux nous appartiennent — ils ont transformé notre quartier, notre façon de voir notre ville et notre pays."
+          <br><small style="font-size:0.75rem;color:var(--gold);font-style:normal">— Résidente de Saint-Denis, 2024</small>
+        </div>
+        <div class="story-body">
+          Paris 2024 a profondément marqué les habitants d'Île-de-France. Au-delà du spectacle sportif, ce sont des transformations concrètes et durables qui ont émergé dans les quartiers accueillant les Jeux.
+        </div>
+        <div class="story-body">
+          Le village olympique de Saint-Denis, zone longtemps délaissée, est devenu un symbole de la régénération urbaine. 3 000 logements, des espaces verts, des commerces et des équipements sportifs forment désormais un nouveau quartier mixte et durable.
+        </div>
+
+        <!-- Scroll story -->
+        <div class="scroll-story" id="scrollStory">
+          <div class="story-step">
+            <div class="step-num">1</div>
+            <div>
+              <div class="step-content-title">Avant les Jeux — La mobilisation</div>
+              <div class="step-content-text">45 000 volontaires formés, 13 millions de billets vendus, une ville entière en effervescence. Les Parisiens se préparent à accueillir le monde.</div>
+            </div>
+          </div>
+          <div class="story-step">
+            <div class="step-num">2</div>
+            <div>
+              <div class="step-content-title">Pendant — La métamorphose</div>
+              <div class="step-content-text">Les berges de la Seine transformées, des épreuves en plein air dans des décors historiques uniques. Paris redécouvre ses propres monuments sous un nouveau regard.</div>
+            </div>
+          </div>
+          <div class="story-step">
+            <div class="step-num">3</div>
+            <div>
+              <div class="step-content-title">L'héritage immatériel</div>
+              <div class="step-content-text">Un regain de fierté nationale, 3 millions de Franciliens initiés au sport, et une génération d'enfants inspirée par les champions qui ont concouru devant eux.</div>
+            </div>
+          </div>
+          <div class="story-step">
+            <div class="step-num">4</div>
+            <div>
+              <div class="step-content-title">Après — La question cruciale</div>
+              <div class="step-content-text">Que reste-t-il ? Des infrastructures rénovées, des quartiers transformés, mais aussi des interrogations sur la gentrification et l'accessibilité à long terme.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visuel -->
+      <div class="story-visual">
+        <div class="before-after">
+          <div class="ba-header">
+            <div class="ba-col before">⬅ Avant les JO</div>
+            <div class="ba-col after">Après les JO ➡</div>
+          </div>
+          <div class="ba-rows">
+            <div class="ba-row">
+              <div class="ba-cell">Saint-Denis : zone industrielle délaissée</div>
+              <div class="ba-cell">Nouveau quartier mixte de 3 000 logements</div>
+            </div>
+            <div class="ba-row">
+              <div class="ba-cell">Berges de Seine peu accessibles</div>
+              <div class="ba-cell">Promenade urbaine pérenne</div>
+            </div>
+            <div class="ba-row">
+              <div class="ba-cell">Seine non baignable (pollution)</div>
+              <div class="ba-cell">Baignade ouverte au public en 2025</div>
+            </div>
+            <div class="ba-row">
+              <div class="ba-cell">Stade Aquatique inexistant</div>
+              <div class="ba-cell">Équipement public ouvert toute l'année</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="heritage-tags">
+          <span class="heritage-tag">🏙️ Rénovation urbaine</span>
+          <span class="heritage-tag">🌊 Seine baignable</span>
+          <span class="heritage-tag">🤸 Sport pour tous</span>
+          <span class="heritage-tag">🌱 Durabilité</span>
+          <span class="heritage-tag">👫 Cohésion sociale</span>
+          <span class="heritage-tag">🚆 Mobilité améliorée</span>
+        </div>
+
+        <div class="territory-map">
+          <div class="territory-title">Zones de transformation</div>
+          <div class="territory-items">
+            <div class="territory-item">
+              <div class="t-dot"></div>
+              <div>
+                <div class="t-name">Saint-Denis</div>
+                <div class="t-text">Village olympique → Quartier résidentiel durable</div>
+              </div>
+            </div>
+            <div class="territory-item">
+              <div class="t-dot"></div>
+              <div>
+                <div class="t-name">Seine-Saint-Denis</div>
+                <div class="t-text">Stade aquatique + infrastructures sportives</div>
+              </div>
+            </div>
+            <div class="territory-item">
+              <div class="t-dot"></div>
+              <div>
+                <div class="t-name">Berges de la Seine</div>
+                <div class="t-text">Dépollution & promenade permanente</div>
+              </div>
+            </div>
+            <div class="territory-item">
+              <div class="t-dot"></div>
+              <div>
+                <div class="t-name">Île-de-France</div>
+                <div class="t-text">Grand Paris Express accéléré</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- S4 : INNOVATIONS -->
+<div id="innovations">
+  <div class="inno-wrapper">
+    <div class="section-label">Section 04</div>
+    <div class="section-title">INNOVATIONS<br>TECHNOLOGIQUES</div>
+    <p style="color:rgba(245,240,232,0.55);max-width:600px;line-height:1.8;font-size:0.9rem;margin-bottom:2rem">
+      Paris 2024 : laboratoire mondial de technologies de pointe. Filtrez par catégorie pour explorer les innovations.
+    </p>
+
+    <div class="inno-filters">
+      <button class="filter-btn active" onclick="filterInno('tous', this)">Toutes</button>
+      <button class="filter-btn" onclick="filterInno('ia', this)">🤖 IA & Data</button>
+      <button class="filter-btn" onclick="filterInno('eco', this)">🌿 Écologie</button>
+      <button class="filter-btn" onclick="filterInno('secu', this)">🛡️ Sécurité</button>
+      <button class="filter-btn" onclick="filterInno('sport', this)">⚡ Performance sportive</button>
+    </div>
+
+    <div class="inno-cards" id="innoCards">
+
+      <div class="inno-card" data-cat="ia">
+        <div class="inno-cat-badge cat-ia">🤖 IA & Data</div>
+        <div class="inno-title">IA de retransmission automatique</div>
+        <div class="inno-desc">Intel et OBS ont déployé une IA capable de suivre et cadrer automatiquement les athlètes, réduisant le nombre de caméramans nécessaires de 40%.</div>
+        <div class="impact-bar-label"><span>Impact</span><span>85%</span></div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" style="width:85%"></div></div>
+      </div>
+
+      <div class="inno-card" data-cat="eco">
+        <div class="inno-cat-badge cat-eco">🌿 Écologie</div>
+        <div class="inno-title">Énergie 100% renouvelable</div>
+        <div class="inno-desc">Tous les sites alimentés exclusivement en énergie renouvelable via un contrat spécifique avec EDF et des panneaux solaires temporaires sur les sites.</div>
+        <div class="impact-bar-label"><span>Impact CO₂</span><span>92%</span></div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" style="width:92%"></div></div>
+      </div>
+
+      <div class="inno-card" data-cat="secu">
+        <div class="inno-cat-badge cat-secu">🛡️ Sécurité</div>
+        <div class="inno-title">Vidéosurveillance algorithmique</div>
+        <div class="inno-desc">Première utilisation en France de VSA (Vidéo Surveillance Augmentée) pour détecter des comportements anormaux dans les foules — sans reconnaissance faciale.</div>
+        <div class="impact-bar-label"><span>Efficacité</span><span>78%</span></div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" style="width:78%"></div></div>
+      </div>
+
+      <div class="inno-card" data-cat="sport">
+        <div class="inno-cat-badge cat-sport">⚡ Performance</div>
+        <div class="inno-title">Combinaisons & matériaux next-gen</div>
+        <div class="inno-desc">Nike, Speedo et Adidas ont déployé des tenues conçues par IA optimisant l'aérodynamisme et réduisant la traînée jusqu'à 15% selon les disciplines.</div>
+        <div class="impact-bar-label"><span>Gain performance</span><span>70%</span></div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" style="width:70%"></div></div>
+      </div>
+
+      <div class="inno-card" data-cat="ia">
+        <div class="inno-cat-badge cat-ia">🤖 IA & Data</div>
+        <div class="inno-title">Analyse biomécanique en temps réel</div>
+        <div class="inno-desc">Des capteurs et caméras 3D analysent en direct les mouvements des athlètes en athlétisme, natation et gymnasique pour les coaches et les diffuseurs.</div>
+        <div class="impact-bar-label"><span>Précision</span><span>93%</span></div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" style="width:93%"></div></div>
+      </div>
+
+      <div class="inno-card" data-cat="eco">
+        <div class="inno-cat-badge cat-eco">🌿 Écologie</div>
+        <div class="inno-title">Alimentation bas carbone</div>
+        <div class="inno-desc">80% des repas issus de produits locaux et bio dans les villages. Menus végétariens majoritaires. Zéro plastique à usage unique sur tous les sites.</div>
+        <div class="impact-bar-label"><span>Réduction déchets</span><span>65%</span></div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" style="width:65%"></div></div>
+      </div>
+
+      <div class="inno-card" data-cat="sport">
+        <div class="inno-cat-badge cat-sport">⚡ Performance</div>
+        <div class="inno-title">Piscine à vortex inversé</div>
+        <div class="inno-desc">La piscine du Centre Aquatique utilise un système de courants à contre-sens qui réduit les vagues parasites de 30%, favorisant des performances records.</div>
+        <div class="impact-bar-label"><span>Impact records</span><span>88%</span></div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" style="width:88%"></div></div>
+      </div>
+
+      <div class="inno-card" data-cat="secu">
+        <div class="inno-cat-badge cat-secu">🛡️ Sécurité</div>
+        <div class="inno-title">Cybersécurité olympique</div>
+        <div class="inno-desc">ANSSI et Atos ont déployé un SOC (Security Operations Center) 24/7 traitant 68 millions d'événements de sécurité par jour pendant les Jeux.</div>
+        <div class="impact-bar-label"><span>Menaces neutralisées</span><span>99%</span></div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" style="width:99%"></div></div>
+      </div>
+
+      <div class="inno-card" data-cat="ia">
+        <div class="inno-cat-badge cat-ia">🤖 IA & Data</div>
+        <div class="inno-title">Traduction instantanée multilingue</div>
+        <div class="inno-desc">Système IA de traduction simultanée en 35 langues pour les conférences de presse et l'accréditation, intégré dans l'app officielle Paris 2024.</div>
+        <div class="impact-bar-label"><span>Couverture linguistique</span><span>72%</span></div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" style="width:72%"></div></div>
+      </div>
+
+    </div>
+
+    <!-- Radar chart -->
+    <div class="radar-wrapper">
+      <div>
+        <div class="radar-info-title">IMPACT GLOBAL DES INNOVATIONS</div>
+        <div class="radar-info-text">
+          Les technologies déployées lors de Paris 2024 couvrent 6 dimensions clés de l'événement olympique. Le graphique radar illustre l'intensité de l'innovation dans chaque domaine.
+        </div>
+        <div class="heritage-tags" style="margin-top:1.5rem">
+          <span class="heritage-tag" style="background:rgba(0,168,232,0.1);color:var(--accent);border-color:rgba(0,168,232,0.2)">🥇 85 records mondiaux</span>
+          <span class="heritage-tag">🔬 200+ brevets déposés</span>
+          <span class="heritage-tag" style="background:rgba(230,48,39,0.1);color:var(--red);border-color:rgba(230,48,39,0.2)">-50% CO₂</span>
+        </div>
+      </div>
+      <div class="radar-chart-box">
+        <canvas id="chartRadar"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">PARIS 2024</div>
+  <div class="footer-text">Webapp réalisée en Vibe Coding · Projet B2 · JO Paris 2024</div>
+  <div style="margin-top:1.5rem;display:flex;justify-content:center;gap:1.5rem">
+    <a href="#ecosysteme" style="color:rgba(245,240,232,0.4);text-decoration:none;font-size:0.8rem">Écosystème</a>
+    <a href="#dashboard" style="color:rgba(245,240,232,0.4);text-decoration:none;font-size:0.8rem">Performances</a>
+    <a href="#heritage" style="color:rgba(245,240,232,0.4);text-decoration:none;font-size:0.8rem">Héritage</a>
+    <a href="#innovations" style="color:rgba(245,240,232,0.4);text-decoration:none;font-size:0.8rem">Innovations</a>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──
+const athletes = [
+  { nom: 'Léon Marchand', discipline: 'natation', epreuve: '200m 4 nages', resultat: '1:54.06 (WR)', medaille: 'or' },
+  { nom: 'Léon Marchand', discipline: 'natation', epreuve: '400m 4 nages', resultat: '4:02.95 (WR)', medaille: 'or' },
+  { nom: 'Léon Marchand', discipline: 'natation', epreuve: '200m brasse', resultat: '2:05.85', medaille: 'or' },
+  { nom: 'Léon Marchand', discipline: 'natation', epreuve: '200m papillon', resultat: '1:51.21', medaille: 'or' },
+  { nom: 'Teddy Riner', discipline: 'judo', epreuve: '+100 kg', resultat: 'Finale gagnée', medaille: 'or' },
+  { nom: 'Clarisse Agbegnenou', discipline: 'judo', epreuve: '63 kg', resultat: 'Quart de finale', medaille: 'bleu' },
+  { nom: 'Remco Evenepoel', discipline: 'cyclisme', epreuve: 'CLM individuel', resultat: '57:36', medaille: 'or' },
+  { nom: 'Florent Manaudou', discipline: 'natation', epreuve: '50m nage libre', resultat: '21.72', medaille: 'argent' },
+  { nom: 'Marie-José Pérec', discipline: 'athletisme', epreuve: 'Ambassadrice', resultat: 'Flamme olympique', medaille: 'bleu' },
+  { nom: 'Kevin Mayer', discipline: 'athletisme', epreuve: 'Décathlon', resultat: '8 813 pts', medaille: 'argent' },
+  { nom: 'Pauline Ferrand-Prévot', discipline: 'cyclisme', epreuve: 'VTT cross-country', resultat: '1h25:15', medaille: 'or' },
+  { nom: 'Amandine Buchard', discipline: 'judo', epreuve: '52 kg', resultat: 'Finale', medaille: 'argent' },
+];
+
+const currentFilter = { discipline: 'tous' };
+
+function renderTable(filter) {
+  const tbody = document.getElementById('perfBody');
+  const data = filter === 'tous' ? athletes : athletes.filter(a => a.discipline === filter);
+  tbody.innerHTML = data.map(a => `
+    <tr>
+      <td style="font-weight:600">${a.nom}</td>
+      <td style="color:rgba(245,240,232,0.55);text-transform:capitalize">${a.discipline}</td>
+      <td>${a.epreuve}</td>
+      <td style="font-family:monospace;color:var(--accent)">${a.resultat}</td>
+      <td><span class="badge badge-${a.medaille === 'or' ? 'gold' : a.medaille === 'argent' ? 'silver' : a.medaille === 'bronze' ? 'bronze' : 'blue'}">${a.medaille === 'or' ? '🥇 Or' : a.medaille === 'argent' ? '🥈 Argent' : a.medaille === 'bronze' ? '🥉 Bronze' : '🏅 Participant'}</span></td>
+    </tr>
+  `).join('');
+}
+
+function filterData(cat, btn) {
+  document.querySelectorAll('.dash-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable(cat);
+}
+
+renderTable('tous');
+
+// ── CHARTS ──
+Chart.defaults.color = 'rgba(245,240,232,0.5)';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+
+// Médailles par jour
+new Chart(document.getElementById('chartMedals'), {
+  type: 'bar',
+  data: {
+    labels: ['J1','J2','J3','J4','J5','J6','J7','J8','J9','J10','J11','J12','J13','J14','J15','J16'],
+    datasets: [{
+      label: 'Or', data: [1,2,1,2,1,1,2,0,1,1,0,1,1,1,0,1],
+      backgroundColor: 'rgba(200,169,81,0.8)', borderRadius: 4
+    },{
+      label: 'Argent', data: [0,1,2,1,2,1,1,2,1,2,1,2,2,1,2,3],
+      backgroundColor: 'rgba(192,192,192,0.6)', borderRadius: 4
+    },{
+      label: 'Bronze', data: [1,0,1,2,1,2,0,1,2,1,2,1,2,2,2,2],
+      backgroundColor: 'rgba(205,127,50,0.6)', borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { stepSize: 1 } }
+    }
+  }
+});
+
+// Sports
+new Chart(document.getElementById('chartSports'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Natation','Judo','Cyclisme','Athlétisme','Escrime','Autres'],
+    datasets: [{
+      data: [8, 6, 5, 4, 4, 9],
+      backgroundColor: ['#0085C7','#C8A951','#009F3D','#DF0024','#00A8E8','rgba(255,255,255,0.15)'],
+      borderWidth: 2,
+      borderColor: '#080c14'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } },
+    cutout: '65%'
+  }
+});
+
+// Nations
+new Chart(document.getElementById('chartNations'), {
+  type: 'bar',
+  data: {
+    labels: ['USA','Chine','Australie','GB','France'],
+    datasets: [{
+      label: 'Médailles d\'or',
+      data: [40, 40, 18, 14, 16],
+      backgroundColor: ['rgba(0,168,232,0.7)','rgba(230,48,39,0.7)','rgba(0,154,68,0.7)','rgba(0,85,184,0.7)','rgba(200,169,81,0.85)'],
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// Radar
+new Chart(document.getElementById('chartRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['IA & Data','Sécurité','Écologie','Performance','Diffusion','Accessibilité'],
+    datasets: [{
+      label: 'Paris 2024',
+      data: [88, 92, 85, 90, 95, 72],
+      backgroundColor: 'rgba(200,169,81,0.15)',
+      borderColor: 'rgba(200,169,81,0.8)',
+      pointBackgroundColor: 'var(--gold)',
+      pointBorderColor: '#080c14',
+      pointRadius: 5, borderWidth: 2
+    },{
+      label: 'Moyenne JO précédents',
+      data: [60, 70, 45, 75, 80, 60],
+      backgroundColor: 'rgba(0,168,232,0.08)',
+      borderColor: 'rgba(0,168,232,0.4)',
+      pointBackgroundColor: 'var(--accent)',
+      pointBorderColor: '#080c14',
+      pointRadius: 4, borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+    scales: {
+      r: {
+        min: 0, max: 100,
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        angleLines: { color: 'rgba(255,255,255,0.06)' },
+        pointLabels: { font: { size: 11 }, color: 'rgba(245,240,232,0.6)' },
+        ticks: { display: false }
+      }
+    }
+  }
+});
+
+// ── INTERACTIONS ──
+function toggleCard(card) {
+  const wasOpen = card.classList.contains('open');
+  document.querySelectorAll('.eco-card').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) card.classList.add('open');
+}
+
+function filterInno(cat, btn) {
+  document.querySelectorAll('.inno-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.inno-card').forEach(card => {
+    if (cat === 'tous' || card.dataset.cat === cat) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+}
+
+// ── SCROLL STORY ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.2 });
+
+document.querySelectorAll('.story-step').forEach((el, i) => {
+  el.style.transitionDelay = (i * 0.15) + 's';
+  observer.observe(el);
+});
+
+// Active nav
+const sections = ['hero','ecosysteme','dashboard','heritage','innovations'];
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 80;
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const top = el.offsetTop, bot = top + el.offsetHeight;
+    const link = document.querySelector(`.nav-links a[href="#${id}"]`);
+    if (link) link.classList.toggle('active', y >= top && y < bot);
+  });
+});
+</script>
+</body>
+</html>
